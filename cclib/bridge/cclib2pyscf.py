@@ -630,6 +630,11 @@ def cclibfrommethods(
                 )
                 attributes["etoscs"].extend(osc)
 
+            else:
+                # No osc strength available, either it's not supported by this method, or we calculated a triplet or similar. Assume zero
+                # so our variable is the correct length still.
+                attributes["etoscs"].extend([0 for _ in range(len(etmethod.e))])
+
             # Symms
             if isinstance(etmethod, pyscf.tdscf.rks.TDA):
                 attributes["metadata"]["excited_states_method"] = "TDA"
