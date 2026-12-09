@@ -765,7 +765,6 @@ def cclibfrommethods(
         if len(attributes["etsecs"]) == 0:
             del attributes["etsecs"]
 
-
     # Hessian/frequencies
     if hess:
         pass
