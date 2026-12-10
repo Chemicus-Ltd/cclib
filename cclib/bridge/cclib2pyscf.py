@@ -613,17 +613,21 @@ def cclibfrommethods(
         # osc_kwargs = {"gauge": "length"} if not isinstance(etmethod, pyscf.cc.eom_rccsd.eom) else {}
         # attributes["etoscs"] = list(
         #     itertools.chain(*(etmethod.oscillator_strength(**osc_kwargs) for etmethod in et))
-        # ) 
+        # )
         # et.analyse() prints real symmetries, so they must be available somewhere...
 
-        attributes["etoscs"]= []
+        attributes["etoscs"] = []
         attributes["etsyms"] = []
         for etmethod in et:
             # Oscs.
             # Some methods (eg, unrestricted EOM) don't have osc strength
             if hasattr(etmethod, "oscillator_strength"):
                 # The EOM object doesn't accept a gauge arg (but does do length by default).
-                osc = etmethod.oscillator_strength(gauge = "length") if not isinstance(etmethod, pyscf.cc.eom_rccsd.EOM) else etmethod.oscillator_strength()
+                osc = (
+                    etmethod.oscillator_strength(gauge="length")
+                    if not isinstance(etmethod, pyscf.cc.eom_rccsd.EOM)
+                    else etmethod.oscillator_strength()
+                )
                 attributes["etoscs"].extend(osc)
 
             # Symms
@@ -649,11 +653,15 @@ def cclibfrommethods(
             # import pyscf.symm
             # orbsym = scf.get_orbsym()
             # x_sym = pyscf.symm.direct_prod(orbsym[mo_occ==2], orbsym[mo_occ==0], mol.groupname)
-            if isinstance(etmethod, pyscf.cc.eom_rccsd.EOMEESinglet) or isinstance(etmethod, pyscf.cc.eom_uccsd.EOMEESpinKeep):
+            if isinstance(etmethod, pyscf.cc.eom_rccsd.EOMEESinglet) or isinstance(
+                etmethod, pyscf.cc.eom_uccsd.EOMEESpinKeep
+            ):
                 # EOM multiplicity works a bit differently.
                 et_mult = "Singlet" if mol.multiplicity != 2 else "Doublet"
 
-            elif isinstance(etmethod, pyscf.cc.eom_rccsd.EOMEETriplet) or isinstance(etmethod, pyscf.cc.eom_uccsd.EOMEESpinFlip):
+            elif isinstance(etmethod, pyscf.cc.eom_rccsd.EOMEETriplet) or isinstance(
+                etmethod, pyscf.cc.eom_uccsd.EOMEESpinFlip
+            ):
                 et_mult = "Triplet"
 
             elif isinstance(etmethod, pyscf.cc.eom_rccsd.EOM):
@@ -683,7 +691,9 @@ def cclibfrommethods(
                 if isinstance(etmethod, pyscf.cc.eom_rccsd.EOM):
                     # EOM, no renorm needed.
                     # vector_to_amplitudes() returns both r1 (single excitations) and r2 (double excitations), we discard r2 here
-                    configurations = etmethod.vector_to_amplitudes(etmethod.v[state], etmethod._cc.nmo, etmethod._cc.nocc)[0]
+                    configurations = etmethod.vector_to_amplitudes(
+                        etmethod.v[state], etmethod._cc.nmo, etmethod._cc.nocc
+                    )[0]
 
                 else:
                     # TD-DFT style.
@@ -708,7 +718,6 @@ def cclibfrommethods(
 
                     configurations = x
 
-                
                 flat_configurations = []
                 # Now flatten into the shape we expect for cclib.
                 if not scf.istype("UHF"):
@@ -717,26 +726,36 @@ def cclibfrommethods(
                     o_indices, v_indices = np.where(configurations)
                     for occupied, virtual in zip(o_indices, v_indices):
                         flat_configurations.append(
-                            [(occupied, 0), (nocc[0] + virtual, 0), configurations[occupied, virtual]]
+                            [
+                                (occupied, 0),
+                                (nocc[0] + virtual, 0),
+                                configurations[occupied, virtual],
+                            ]
                         )
-    
+
                 else:
                     o_indices, v_indices = np.where(configurations[0])
                     for occupied, virtual in zip(o_indices, v_indices):
                         flat_configurations.append(
-                            [(occupied, 0), (nocc[0] + virtual, 0), configurations[0][occupied, virtual]]
+                            [
+                                (occupied, 0),
+                                (nocc[0] + virtual, 0),
+                                configurations[0][occupied, virtual],
+                            ]
                         )
-    
+
                     # Beta -> Beta
                     o_indices, v_indices = np.where(configurations[1])
                     for occupied, virtual in zip(o_indices, v_indices):
                         flat_configurations.append(
-                            [(occupied, 1), (nocc[1] + virtual, 1), configurations[1][occupied, virtual]]
+                            [
+                                (occupied, 1),
+                                (nocc[1] + virtual, 1),
+                                configurations[1][occupied, virtual],
+                            ]
                         )
 
                 attributes["etsecs"].append(flat_configurations)
-
-                
 
         # for index in range(len(attributes["etenergies"])):
         #     attributes["etsecs"].append([])
@@ -764,13 +783,6 @@ def cclibfrommethods(
         #             attributes["etsecs"][index].append(
         #                 [(occupied, 1), (nocc[1] + virtual, 1), x[1][occupied, virtual]]
         #             )
-
-
-
-
-
-
-
 
         # for index in range(len(attributes["etenergies"])):
         #     attributes["etsecs"].append([])

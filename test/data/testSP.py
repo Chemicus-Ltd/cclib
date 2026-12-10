@@ -952,6 +952,7 @@ class ALPBMetadatataTest(SolventMetadataTest):
     static_dielectric_constant = 7.0
     model = "ALPB"
 
+
 class GBSAMetadatataTest(SolventMetadataTest):
     """Check we can parse implicit solvent data."""
 
